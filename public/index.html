@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đăng ký thi đấu 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16241E;
+    --court:#1F4B3F;
+    --court-dark:#123028;
+    --chalk:#EFF4EE;
+    --card:#FFFFFF;
+    --tint:#DCEBE2;
+    --gold:#C98A3E;
+    --gold-dark:#A66D2B;
+    --line-red:#B23A2E;
+    --muted:#5B6B62;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Manrope',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:0 0 48px;}
+  .hero{
+    background:linear-gradient(160deg,var(--court) 0%,var(--court-dark) 100%);
+    color:#fff;
+    padding:28px 20px 22px;
+    position:relative;
+  }
+  .hero h1{
+    font-family:'Be Vietnam Pro',sans-serif;
+    font-weight:800;
+    font-size:1.5rem;
+    line-height:1.25;
+    margin:0 0 6px;
+    letter-spacing:-0.01em;
+  }
+  .hero p{margin:0;font-size:0.85rem;color:#CFE3D8;line-height:1.5;}
+  .centerline{
+    display:flex;
+    margin-top:16px;
+    height:3px;
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .centerline span{flex:1;}
+  .centerline .c1{background:#fff;}
+  .centerline .c2{background:var(--line-red);}
+  .badge-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+  .badge{
+    font-size:0.7rem;
+    font-weight:700;
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.25);
+    padding:4px 10px;
+    border-radius:100px;
+    letter-spacing:0.02em;
+  }
+  .content{padding:20px;}
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:14px;
+    border:1px solid var(--tint);
+  }
+  label.field-label{
+    display:block;
+    font-size:0.78rem;
+    font-weight:700;
+    color:var(--court);
+    margin-bottom:6px;
+    letter-spacing:0.01em;
+  }
+  .req{color:var(--line-red);}
+  input[type=text], input[type=tel], input[type=number], textarea{
+    width:100%;
+    padding:11px 12px;
+    border:1.5px solid var(--tint);
+    border-radius:10px;
+    font-family:'Manrope',sans-serif;
+    font-size:0.95rem;
+    color:var(--ink);
+    background:#FBFDFB;
+    transition:border-color .15s;
+  }
+  input:focus, textarea:focus{
+    outline:none;
+    border-color:var(--gold);
+  }
+  textarea{resize:vertical;min-height:64px;}
+  .field{margin-bottom:14px;}
+  .field:last-child{margin-bottom:0;}
+  .hint{font-size:0.72rem;color:var(--muted);margin-top:4px;}
+  .error-text{font-size:0.72rem;color:var(--line-red);margin-top:4px;display:none;}
+  .field.has-error input, .field.has-error textarea{border-color:var(--line-red);}
+  .field.has-error .error-text{display:block;}
+
+  .seg{display:flex;gap:8px;}
+  .seg button{
+    flex:1;
+    padding:10px;
+    border-radius:10px;
+    border:1.5px solid var(--tint);
+    background:#FBFDFB;
+    font-family:'Manrope',sans-serif;
+    font-weight:600;
+    font-size:0.9rem;
+    color:var(--ink);
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .seg button.active{
+    background:var(--court);
+    border-color:var(--court);
+    color:#fff;
+  }
+
+  .chip-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{
+    padding:10px 16px;
+    border-radius:100px;
+    border:1.5px solid var(--tint);
+    background:#FBFDFB;
+    font-family:'Manrope',sans-serif;
+    font-weight:700;
+    font-size:0.88rem;
+    color:var(--court);
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .chip.active{
+    background:var(--gold);
+    border-color:var(--gold-dark);
+    color:#fff;
+  }
+
+  .radio-list{display:flex;flex-direction:column;gap:8px;}
+  .radio-opt{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1.5px solid var(--tint);
+    background:#FBFDFB;
+    cursor:pointer;
+    font-size:0.88rem;
+    transition:all .15s;
+  }
+  .radio-opt.active{border-color:var(--gold);background:#FFF8EE;}
+  .radio-opt .dot{
+    width:16px;height:16px;border-radius:50%;
+    border:2px solid var(--tint);
+    flex:none;
+    position:relative;
+  }
+  .radio-opt.active .dot{border-color:var(--gold);}
+  .radio-opt.active .dot::after{
+    content:'';
+    position:absolute;inset:2px;
+    border-radius:50%;
+    background:var(--gold);
+  }
+
+  .conditional{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px dashed var(--tint);
+  }
+  .conditional-title{
+    font-family:'Be Vietnam Pro',sans-serif;
+    font-weight:700;
+    font-size:0.82rem;
+    color:var(--court);
+    margin-bottom:10px;
+    display:flex;align-items:center;gap:6px;
+  }
+
+  .warn-box{
+    background:#FDECE9;
+    border:1px solid var(--line-red);
+    color:var(--line-red);
+    font-size:0.8rem;
+    font-weight:600;
+    padding:10px 12px;
+    border-radius:10px;
+    margin-top:10px;
+  }
+
+  .submit-btn{
+    width:100%;
+    padding:14px;
+    background:var(--court);
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    font-family:'Be Vietnam Pro',sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .submit-btn:hover{background:var(--court-dark);}
+  .submit-btn:disabled{opacity:0.6;cursor:default;}
+
+  /* Success screen */
+  .success-wrap{padding:40px 20px;text-align:center;}
+  .success-icon{
+    width:56px;height:56px;border-radius:50%;
+    background:var(--court);
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 16px;
+  }
+  .success-icon svg{width:26px;height:26px;}
+  .success-wrap h2{
+    font-family:'Be Vietnam Pro',sans-serif;
+    font-size:1.2rem;font-weight:800;margin:0 0 8px;
+  }
+  .success-wrap p{color:var(--muted);font-size:0.9rem;line-height:1.6;margin:0 0 22px;}
+  .btn-row{display:flex;flex-direction:column;gap:10px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+const NHOM_TUOI = [
+  {v:'nhom1', label:'Nhóm I: 18–40 tuổi (sinh năm 2008 trở về trước)'},
+  {v:'nhom2', label:'Nhóm II: từ 41 tuổi (sinh năm 1985 trở về trước)'},
+  {v:'nhom3', label:'Nhóm III: từ 51 tuổi (sinh năm 1975 trở về trước)'}
+];
+
+const NOIDUNG_CAULONG = [
+  {v:'cl_doi_nam', label:'Cầu lông – Đôi nam'},
+  {v:'cl_doi_nu', label:'Cầu lông – Đôi nữ'},
+  {v:'cl_doi_nam_nu', label:'Cầu lông – Đôi nam nữ'}
+];
+const NOIDUNG_BONGBAN = [
+  {v:'bb_don_nam', label:'Bóng bàn – Đơn nam'},
+  {v:'bb_don_nu', label:'Bóng bàn – Đơn nữ'}
+];
+const VAITRO_KEOCO = [
+  {v:'chinh_thuc', label:'VĐV chính thức'},
+  {v:'du_bi', label:'VĐV dự bị'}
+];
+
+let state = {
+  view: 'form', // form | success
+  form: {
+    hoTen:'', gioiTinh:'', namSinh:'', sdt:'', diaChi:'',
+    monThi: [], nhomTuoi:'', noiDung:'', tenBanCap:'', vaiTroKeoCo:'', ghiChu:''
+  },
+  errors: {},
+  lastName: ''
+};
+
+function esc(s){
+  return (s||'').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render(){
+  const app = document.getElementById('app');
+  if(state.view === 'form') app.innerHTML = renderForm();
+  else app.innerHTML = renderSuccess();
+  attachEvents();
+}
+
+function renderHero(){
+  return `
+  <div class="hero">
+    <h1>Đăng ký thi đấu Cầu lông – Bóng bàn – Kéo co</h1>
+    <p>Giải thể thao phường Dương Nội năm 2026 · Tổ dân phố Hòa Bình</p>
+    <div class="centerline"><span class="c1"></span><span class="c2"></span><span class="c1"></span></div>
+    <div class="badge-row">
+      <span class="badge">Hạn đăng ký: 17/8/2026</span>
+      <span class="badge">Thi đấu: 21–23/8/2026</span>
+    </div>
+  </div>`;
+}
+
+function renderForm(){
+  const f = state.form;
+  const err = state.errors;
+  const hasCauLong = f.monThi.includes('caulong');
+  const hasBongBan = f.monThi.includes('bongban');
+  const hasKeoCo = f.monThi.includes('keoco');
+  const bothClNoi = hasCauLong && hasBongBan;
+
+  let noiDungOptions = [];
+  if(hasCauLong) noiDungOptions = noiDungOptions.concat(NOIDUNG_CAULONG);
+  if(hasBongBan) noiDungOptions = noiDungOptions.concat(NOIDUNG_BONGBAN);
+
+  return `
+  ${renderHero()}
+  <div class="content">
+
+    <div class="card">
+      <div class="field ${err.hoTen?'has-error':''}">
+        <label class="field-label">Họ và tên <span class="req">*</span></label>
+        <input type="text" id="f_hoTen" value="${esc(f.hoTen)}" placeholder="Nguyễn Văn A">
+        <div class="error-text">Vui lòng nhập họ tên.</div>
+      </div>
+
+      <div class="field ${err.gioiTinh?'has-error':''}">
+        <label class="field-label">Giới tính <span class="req">*</span></label>
+        <div class="seg">
+          <button type="button" data-action="setGioiTinh" data-val="Nam" class="${f.gioiTinh==='Nam'?'active':''}">Nam</button>
+          <button type="button" data-action="setGioiTinh" data-val="Nữ" class="${f.gioiTinh==='Nữ'?'active':''}">Nữ</button>
+        </div>
+        <div class="error-text">Vui lòng chọn giới tính.</div>
+      </div>
+
+      <div class="field ${err.namSinh?'has-error':''}">
+        <label class="field-label">Năm sinh <span class="req">*</span></label>
+        <input type="number" id="f_namSinh" value="${esc(f.namSinh)}" placeholder="1990" inputmode="numeric">
+        <div class="error-text">Nhập năm sinh hợp lệ (1955–2008).</div>
+      </div>
+
+      <div class="field ${err.sdt?'has-error':''}">
+        <label class="field-label">Số điện thoại <span class="req">*</span></label>
+        <input type="tel" id="f_sdt" value="${esc(f.sdt)}" placeholder="09xxxxxxxx" inputmode="numeric">
+        <div class="error-text">Số điện thoại gồm 10 số, bắt đầu bằng 0.</div>
+      </div>
+
+      <div class="field ${err.diaChi?'has-error':''}">
+        <label class="field-label">Địa chỉ (số nhà, lô/khu) <span class="req">*</span></label>
+        <input type="text" id="f_diaChi" value="${esc(f.diaChi)}" placeholder="VD: J01-L12 An Phú">
+        <div class="error-text">Vui lòng nhập địa chỉ.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field ${err.monThi?'has-error':''}">
+        <label class="field-label">Đăng ký môn thi <span class="req">*</span></label>
+        <div class="hint" style="margin-top:0;margin-bottom:10px;">Chỉ được chọn 1 trong 2 môn Cầu lông / Bóng bàn. Có thể đăng ký thêm Kéo co.</div>
+        <div class="chip-row">
+          <div class="chip ${hasCauLong?'active':''}" data-action="toggleMon" data-val="caulong">Cầu lông</div>
+          <div class="chip ${hasBongBan?'active':''}" data-action="toggleMon" data-val="bongban">Bóng bàn</div>
+          <div class="chip ${hasKeoCo?'active':''}" data-action="toggleMon" data-val="keoco">Kéo co</div>
+        </div>
+        <div class="error-text">Vui lòng chọn ít nhất 1 môn thi.</div>
+        ${bothClNoi ? `<div class="warn-box">Theo điều lệ, mỗi VĐV chỉ được đăng ký 1 trong 2 môn Cầu lông hoặc Bóng bàn. Vui lòng bỏ chọn bớt 1 môn.</div>` : ''}
+      </div>
+
+      ${(hasCauLong || hasBongBan) && !bothClNoi ? `
+      <div class="conditional">
+        <div class="conditional-title">🏸 Thông tin thi đấu ${hasCauLong?'Cầu lông':'Bóng bàn'}</div>
+
+        <div class="field ${err.nhomTuoi?'has-error':''}" style="margin-bottom:14px;">
+          <label class="field-label">Nhóm tuổi <span class="req">*</span></label>
+          <div class="radio-list">
+            ${NHOM_TUOI.map(o => `
+              <div class="radio-opt ${f.nhomTuoi===o.v?'active':''}" data-action="setNhomTuoi" data-val="${o.v}">
+                <div class="dot"></div><div>${o.label}</div>
+              </div>`).join('')}
+          </div>
+          <div class="error-text">Vui lòng chọn nhóm tuổi.</div>
+        </div>
+
+        <div class="field ${err.noiDung?'has-error':''}">
+          <label class="field-label">Nội dung thi đấu <span class="req">*</span></label>
+          <div class="radio-list">
+            ${noiDungOptions.map(o => `
+              <div class="radio-opt ${f.noiDung===o.v?'active':''}" data-action="setNoiDung" data-val="${o.v}">
+                <div class="dot"></div><div>${o.label}</div>
+              </div>`).join('')}
+          </div>
+          <div class="error-text">Vui lòng chọn nội dung thi đấu.</div>
+        </div>
+
+        ${(f.noiDung && f.noiDung.indexOf('doi')>-1) ? `
+        <div class="field" style="margin-top:14px;">
+          <label class="field-label">Tên người ghép đôi (nếu đã biết)</label>
+          <input type="text" id="f_tenBanCap" value="${esc(f.tenBanCap)}" placeholder="Không bắt buộc">
+        </div>` : ''}
+      </div>` : ''}
+
+      ${hasKeoCo ? `
+      <div class="conditional">
+        <div class="conditional-title">🪢 Thông tin thi đấu Kéo co</div>
+        <div class="field ${err.vaiTroKeoCo?'has-error':''}">
+          <label class="field-label">Vai trò <span class="req">*</span></label>
+          <div class="radio-list">
+            ${VAITRO_KEOCO.map(o => `
+              <div class="radio-opt ${f.vaiTroKeoCo===o.v?'active':''}" data-action="setVaiTro" data-val="${o.v}">
+                <div class="dot"></div><div>${o.label}</div>
+              </div>`).join('')}
+          </div>
+          <div class="error-text">Vui lòng chọn vai trò.</div>
+        </div>
+      </div>` : ''}
+    </div>
+
+    <div class="card">
+      <div class="field" style="margin-bottom:0;">
+        <label class="field-label">Ghi chú khác</label>
+        <textarea id="f_ghiChu" placeholder="Không bắt buộc">${esc(f.ghiChu)}</textarea>
+      </div>
+    </div>
+
+    <button type="button" class="submit-btn" data-action="submit">Gửi đăng ký</button>
+  </div>`;
+}
+
+function renderSuccess(){
+  return `
+  <div class="success-wrap">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>Đã ghi nhận đăng ký</h2>
+    <p>Cảm ơn ${esc(state.lastName||'')} đã đăng ký tham gia. Tổ dân phố sẽ tổng hợp danh sách và gửi Trung tâm VHTT&TT phường trước ngày 17/8/2026.</p>
+    <div class="btn-row">
+      <button type="button" class="submit-btn" data-action="another">Đăng ký thêm người khác</button>
+    </div>
+  </div>`;
+}
+
+function attachEvents(){
+  document.querySelectorAll('input, textarea').forEach(el=>{
+    el.addEventListener('input', (e)=>{
+      const id = e.target.id;
+      const map = {f_hoTen:'hoTen', f_namSinh:'namSinh', f_sdt:'sdt', f_diaChi:'diaChi', f_tenBanCap:'tenBanCap', f_ghiChu:'ghiChu'};
+      if(map[id]){
+        state.form[map[id]] = e.target.value;
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-action]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      const action = el.getAttribute('data-action');
+      const val = el.getAttribute('data-val');
+      handleAction(action, val);
+    });
+  });
+}
+
+function handleAction(action, val){
+  const f = state.form;
+  if(action === 'setGioiTinh'){ f.gioiTinh = val; render(); }
+  else if(action === 'setNhomTuoi'){ f.nhomTuoi = val; render(); }
+  else if(action === 'setNoiDung'){ f.noiDung = val; render(); }
+  else if(action === 'setVaiTro'){ f.vaiTroKeoCo = val; render(); }
+  else if(action === 'toggleMon'){
+    const i = f.monThi.indexOf(val);
+    if(i>-1) f.monThi.splice(i,1); else f.monThi.push(val);
+    if(!f.monThi.includes('caulong') && !f.monThi.includes('bongban')){
+      f.nhomTuoi=''; f.noiDung=''; f.tenBanCap='';
+    }
+    if(!f.monThi.includes('keoco')) f.vaiTroKeoCo='';
+    render();
+  }
+  else if(action === 'submit'){ submitForm(); }
+  else if(action === 'another'){ resetForm(); render(); }
+}
+
+function resetForm(){
+  state.form = {hoTen:'', gioiTinh:'', namSinh:'', sdt:'', diaChi:'', monThi:[], nhomTuoi:'', noiDung:'', tenBanCap:'', vaiTroKeoCo:'', ghiChu:''};
+  state.errors = {};
+  state.view = 'form';
+}
+
+function validate(){
+  const f = state.form;
+  const errors = {};
+  if(!f.hoTen.trim()) errors.hoTen = true;
+  if(!f.gioiTinh) errors.gioiTinh = true;
+  const ns = parseInt(f.namSinh,10);
+  if(!ns || ns < 1955 || ns > 2008) errors.namSinh = true;
+  if(!/^0[0-9]{9}$/.test(f.sdt.trim())) errors.sdt = true;
+  if(!f.diaChi.trim()) errors.diaChi = true;
+  if(f.monThi.length === 0) errors.monThi = true;
+  const hasCauLong = f.monThi.includes('caulong');
+  const hasBongBan = f.monThi.includes('bongban');
+  const hasKeoCo = f.monThi.includes('keoco');
+  if(hasCauLong && hasBongBan) errors.monThi = true;
+  if((hasCauLong || hasBongBan) && !(hasCauLong && hasBongBan)){
+    if(!f.nhomTuoi) errors.nhomTuoi = true;
+    if(!f.noiDung) errors.noiDung = true;
+  }
+  if(hasKeoCo && !f.vaiTroKeoCo) errors.vaiTroKeoCo = true;
+  return errors;
+}
+
+async function submitForm(){
+  const errors = validate();
+  state.errors = errors;
+  if(Object.keys(errors).length > 0){
+    render();
+    const firstError = document.querySelector('.has-error, .warn-box');
+    if(firstError) firstError.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'center'});
+    return;
+  }
+
+  const btn = document.querySelector('.submit-btn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Đang gửi…'; }
+
+  try{
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(state.form)
+    });
+    const result = await res.json();
+    if(!res.ok || !result.ok){
+      throw new Error('Không lưu được đăng ký');
+    }
+    state.lastName = result.hoTen;
+    resetForm();
+    state.view = 'success';
+    render();
+  }catch(err){
+    console.error('Lỗi khi lưu đăng ký:', err);
+    if(btn){ btn.disabled = false; btn.textContent = 'Gửi đăng ký'; }
+    alert('Có lỗi khi gửi đăng ký, vui lòng thử lại. Nếu vẫn lỗi, hãy kiểm tra kết nối mạng.');
+  }
+}
+
+render();
+</script>
+</body>
+</html>

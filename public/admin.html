@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danh sách đăng ký 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16241E;
+    --court:#1F4B3F;
+    --court-dark:#123028;
+    --chalk:#EFF4EE;
+    --card:#FFFFFF;
+    --tint:#DCEBE2;
+    --gold:#C98A3E;
+    --muted:#5B6B62;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Manrope',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 0 48px;}
+  .admin-header{padding:22px 20px 10px;}
+  .admin-header h2{
+    font-family:'Be Vietnam Pro',sans-serif;
+    font-size:1.15rem;font-weight:800;margin:0 0 4px;
+  }
+  .admin-header p{margin:0;font-size:0.8rem;color:var(--muted);}
+  .stat-row{display:flex;gap:8px;padding:0 20px 12px;flex-wrap:wrap;}
+  .stat{
+    flex:1;min-width:90px;
+    background:var(--card);
+    border:1px solid var(--tint);
+    border-radius:10px;
+    padding:10px 12px;
+    text-align:center;
+  }
+  .stat .n{font-family:'Manrope',sans-serif;font-weight:800;font-size:1.3rem;color:var(--court);font-variant-numeric:tabular-nums;}
+  .stat .l{font-size:0.68rem;color:var(--muted);font-weight:600;}
+  .admin-actions{display:flex;gap:8px;padding:0 20px 14px;}
+  .admin-actions button{
+    flex:1;
+    padding:10px;
+    border-radius:10px;
+    border:1.5px solid var(--tint);
+    background:#fff;
+    font-weight:700;
+    font-size:0.82rem;
+    color:var(--court);
+    cursor:pointer;
+  }
+  .list-wrap{padding:0 20px;}
+  .entry{
+    background:var(--card);
+    border:1px solid var(--tint);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:10px;
+  }
+  .entry-name{font-weight:700;font-size:0.95rem;}
+  .entry-sub{font-size:0.75rem;color:var(--muted);margin-top:2px;}
+  .entry-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .tag{
+    font-size:0.68rem;font-weight:700;
+    background:var(--tint);color:var(--court);
+    padding:3px 9px;border-radius:100px;
+  }
+  .empty-state{
+    text-align:center;
+    padding:40px 20px;
+    color:var(--muted);
+    font-size:0.88rem;
+  }
+  .loading{text-align:center;padding:40px 20px;color:var(--muted);font-size:0.85rem;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="loading">Đang tải danh sách…</div></div>
+
+<script>
+const NHOM_TUOI = [
+  {v:'nhom1', label:'Nhóm I: 18–40 tuổi'},
+  {v:'nhom2', label:'Nhóm II: từ 41 tuổi'},
+  {v:'nhom3', label:'Nhóm III: từ 51 tuổi'}
+];
+const NOIDUNG = [
+  {v:'cl_doi_nam', label:'Cầu lông – Đôi nam'},
+  {v:'cl_doi_nu', label:'Cầu lông – Đôi nữ'},
+  {v:'cl_doi_nam_nu', label:'Cầu lông – Đôi nam nữ'},
+  {v:'bb_don_nam', label:'Bóng bàn – Đơn nam'},
+  {v:'bb_don_nu', label:'Bóng bàn – Đơn nữ'}
+];
+const VAITRO = [
+  {v:'chinh_thuc', label:'VĐV chính thức'},
+  {v:'du_bi', label:'VĐV dự bị'}
+];
+const MON_LABEL = {caulong:'Cầu lông', bongban:'Bóng bàn', keoco:'Kéo co'};
+
+const ADMIN_TOKEN = window.location.pathname.split('/').filter(Boolean).pop();
+
+let entries = [];
+
+function esc(s){
+  return (s||'').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function nhomTuoiLabel(v){ const o = NHOM_TUOI.find(x=>x.v===v); return o?o.label:v; }
+function noiDungLabel(v){ const o = NOIDUNG.find(x=>x.v===v); return o?o.label:v; }
+function vaiTroLabel(v){ const o = VAITRO.find(x=>x.v===v); return o?o.label:v; }
+
+async function loadEntries(){
+  document.getElementById('app').innerHTML = '<div class="loading">Đang tải danh sách…</div>';
+  try{
+    const res = await fetch('/api/admin/entries', { headers: { 'x-admin-token': ADMIN_TOKEN } });
+    const data = await res.json();
+    entries = (data && data.entries) || [];
+  }catch(err){
+    console.error('Lỗi khi tải danh sách:', err);
+    entries = [];
+  }
+  render();
+}
+
+function render(){
+  const countCauLong = entries.filter(e => e.monThi.includes('caulong')).length;
+  const countBongBan = entries.filter(e => e.monThi.includes('bongban')).length;
+  const countKeoCo = entries.filter(e => e.monThi.includes('keoco')).length;
+
+  document.getElementById('app').innerHTML = `
+  <div class="admin-header">
+    <h2>Danh sách đăng ký</h2>
+    <p>Tổng hợp trực tiếp từ các đơn đăng ký của cư dân</p>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><div class="n">${entries.length}</div><div class="l">Tổng số</div></div>
+    <div class="stat"><div class="n">${countCauLong}</div><div class="l">Cầu lông</div></div>
+    <div class="stat"><div class="n">${countBongBan}</div><div class="l">Bóng bàn</div></div>
+    <div class="stat"><div class="n">${countKeoCo}</div><div class="l">Kéo co</div></div>
+  </div>
+  <div class="admin-actions">
+    <button type="button" id="btnRefresh">↻ Làm mới</button>
+    <button type="button" id="btnCopy">⧉ Sao chép dạng bảng</button>
+  </div>
+  <div class="list-wrap">
+    ${entries.length === 0 ? `<div class="empty-state">Chưa có ai đăng ký. Hãy gửi link đăng ký cho cư dân.</div>` :
+      entries.slice().reverse().map(e => `
+      <div class="entry">
+        <div class="entry-name">${esc(e.hoTen)}</div>
+        <div class="entry-sub">${esc(e.gioiTinh)} · ${esc(e.namSinh)} · ${esc(e.sdt)}</div>
+        <div class="entry-sub">${esc(e.diaChi)}</div>
+        <div class="entry-tags">
+          ${e.monThi.map(m => `<span class="tag">${MON_LABEL[m]||m}</span>`).join('')}
+          ${e.nhomTuoi ? `<span class="tag">${esc(nhomTuoiLabel(e.nhomTuoi))}</span>` : ''}
+          ${e.noiDung ? `<span class="tag">${esc(noiDungLabel(e.noiDung))}</span>` : ''}
+          ${e.vaiTroKeoCo ? `<span class="tag">${esc(vaiTroLabel(e.vaiTroKeoCo))}</span>` : ''}
+        </div>
+        ${e.ghiChu ? `<div class="entry-sub" style="margin-top:8px;">Ghi chú: ${esc(e.ghiChu)}</div>` : ''}
+      </div>
+    `).join('')}
+  </div>`;
+
+  document.getElementById('btnRefresh').addEventListener('click', loadEntries);
+  document.getElementById('btnCopy').addEventListener('click', copyAllEntries);
+}
+
+function copyAllEntries(){
+  const header = ['Họ tên','Giới tính','Năm sinh','SĐT','Địa chỉ','Môn thi','Nhóm tuổi','Nội dung','Vai trò kéo co','Ghi chú'].join('\t');
+  const rows = entries.map(e => [
+    e.hoTen, e.gioiTinh, e.namSinh, e.sdt, e.diaChi,
+    e.monThi.map(m=>MON_LABEL[m]||m).join(', '),
+    e.nhomTuoi ? nhomTuoiLabel(e.nhomTuoi) : '',
+    e.noiDung ? noiDungLabel(e.noiDung) : '',
+    e.vaiTroKeoCo ? vaiTroLabel(e.vaiTroKeoCo) : '',
+    e.ghiChu || ''
+  ].join('\t'));
+  const text = [header].concat(rows).join('\n');
+
+  const doCopy = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+  };
+
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).catch(doCopy);
+  }else{
+    doCopy();
+  }
+  const btn = document.getElementById('btnCopy');
+  if(btn){
+    const original = btn.textContent;
+    btn.textContent = '✓ Đã sao chép';
+    setTimeout(()=>{ btn.textContent = original; }, 1800);
+  }
+}
+
+loadEntries();
+</script>
+</body>
+</html>
